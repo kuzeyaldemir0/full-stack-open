@@ -3,7 +3,9 @@ const supertest = require('supertest')
 const mongoose = require('mongoose')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 const assert = require('node:assert')
+const bcrypt = require('bcrypt')
 
 const api = supertest(app)
 
@@ -61,6 +63,15 @@ const initialBlogs = [
 beforeEach(async () => {
   await Blog.deleteMany({})
   await Blog.insertMany(initialBlogs)
+
+  await User.deleteMany({})
+  const passwordHash = await bcrypt.hash('sekret', 10)
+  const user = new User({
+    username: 'root',
+    name: 'initialUser',
+    passwordHash: passwordHash
+  })
+  await user.save()
 })
 
 test('blogs are returned as json', async () => {
@@ -188,7 +199,7 @@ test('get a single blog', async () => {
   assert.deepStrictEqual(response.body, blogToGet.toJSON())
 })
 
-test.only("change a post's like", async () => {
+test("change a post's like", async () => {
   const blogToUpdate = initialBlogs[0]
 
   const response = await api
