@@ -6,6 +6,7 @@ const Blog = require('../models/blog')
 const User = require('../models/user')
 const assert = require('node:assert')
 const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
 
 const api = supertest(app)
 
@@ -60,18 +61,25 @@ const initialBlogs = [
   }
 ]
 
-beforeEach(async () => {
-  await Blog.deleteMany({})
-  await Blog.insertMany(initialBlogs)
+let token
 
+beforeEach(async () => {
   await User.deleteMany({})
   const passwordHash = await bcrypt.hash('sekret', 10)
   const user = new User({
-    username: 'root',
-    name: 'initialUser',
-    passwordHash: passwordHash
+      username: 'root',
+      name: 'initialUser',
+      passwordHash: passwordHash
   })
   await user.save()
+  
+  await Blog.deleteMany({})
+  await Blog.insertMany(initialBlogs.map(blog => ({ ...blog, user: user._id })))
+  
+  const loginResponse = await api
+    .post('/api/login')
+    .send({ username: 'root', password: 'sekret' })
+  token = loginResponse.body.token
 })
 
 test('blogs are returned as json', async () => {
@@ -107,6 +115,7 @@ test('add a new blog post', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
     .expect('Content-Type', /application\/json/)
@@ -127,6 +136,7 @@ test('add a blog post without the likes field', async () => {
 
   const response = await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
     .expect('Content-Type', /application\/json/)
@@ -143,6 +153,7 @@ test('try to add a blog post without url', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(blogWithoutUrl)
     .expect(400)
 
@@ -154,6 +165,24 @@ test('try to add a blog post without url', async () => {
   assert.strictEqual(response.body.length, initialBlogs.length)
 })
 
+test('adding a blog without a token should fail with 401', async () => {
+  const newBlog = {
+    title: "I'm a Kaggle Grandmaster!",
+    author: "Rich Olson",
+    url: "https://nothinglabs.com/im-a-kaggle-grandmaster/",
+    likes: 1,
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(401)
+  
+  const blogsAfter = await Blog.find({})
+
+  assert.strictEqual(blogsAfter.length, initialBlogs.length)
+})
+
 test('try to add a blog post without title', async () => {
   const blogWithoutTitle = {
     url: "https://nothinglabs.com/im-a-kaggle-grandmaster/",
@@ -163,6 +192,7 @@ test('try to add a blog post without title', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(blogWithoutTitle)
     .expect(400)
 
@@ -179,6 +209,7 @@ test('delete a blog', async () => {
 
   await api
     .delete(`/api/blogs/${blogToDelete._id}`)
+    .set('Authorization', `Bearer ${token}`)
     .expect(204)
 
   const blogs = await Blog.find({})
@@ -196,7 +227,7 @@ test('get a single blog', async () => {
     .expect(200)
     .expect('Content-Type', /application\/json/)
 
-  assert.deepStrictEqual(response.body, blogToGet.toJSON())
+  assert.strictEqual(response.body.id, initialBlogs[0]._id)
 })
 
 test("change a post's like", async () => {

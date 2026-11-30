@@ -3,8 +3,8 @@ Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Imt1emV5IiwiaWQiOiI2YjBkNDJiNjY1ZDcxZjk3NDFkMWI4MmEiLCJpYXQiOjE3OTYwMzI3MDh9.Q8jep5RhlV8xpxgyidrRJQytw8mDJGCmlTLt77EUs48
 
 {
-    "title": "Context Language Models",
-    "author": "Shao et al.",
-    "url": "https://arxiv.org/abs/2609.37725",
-    "likes": 7
+    "title": "My Blog",
+    "author": "Kuzey Aldemir",
+    "url": "https://kuzeyaldemir.com/blog1",
+    "likes": 1
 }
