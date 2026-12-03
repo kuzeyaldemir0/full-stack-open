@@ -1,11 +1,20 @@
-const BlogList = ({ blogs }) => {
-    return (
-        <div>
-          {blogs.map(blog =>
-             <p key={blog.id}> Title: {blog.title} <br/> Author: {blog.author} </p>
-          )}
-        </div>
-    )
+import Blog from './Blog'
+
+const BlogList = ({ blogs, handleLike, handleRemove, user }) => {
+
+  return (
+    <div>
+      {blogs.map(blog =>
+        <Blog
+          key={blog.id}
+          blog={blog}
+          handleLike={handleLike}
+          handleRemove={handleRemove}
+          user={user}
+        />
+      )}
+    </div>
+  )
 }
 
 export default BlogList

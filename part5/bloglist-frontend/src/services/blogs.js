@@ -21,4 +21,22 @@ const create = async newBlog => {
   return response.data
 }
 
-export default { setToken, getAll, create }
+const update = async updatedBlog => {
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const response = await axios.put(`${baseUrl}/${updatedBlog.id}`, updatedBlog, config)
+  return response.data
+}
+
+const remove = async blogToRemove => {
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const response = await axios.delete(`${baseUrl}/${blogToRemove.id}`, config)
+  return response.status
+}
+
+export default { setToken, getAll, create, update, remove }

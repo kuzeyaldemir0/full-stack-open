@@ -3,6 +3,7 @@ import BlogList from './components/BlogList'
 import blogService from './services/blogs'
 import BlogForm from './components/BlogForm'
 import LoginForm from './components/loginForm'
+import Togglable from './components/Togglable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -35,17 +36,39 @@ const App = () => {
     }
   }
 
+  const handleLike = (updatedBlog) => {
+    setBlogs(blogs.map(blog => (
+      blog.id === updatedBlog.id
+        ? updatedBlog
+        : blog
+    )))
+  }
+
+  const handleRemove = (deletedBlog) => {
+    setBlogs(blogs.filter(blog => blog.id !== deletedBlog.id))
+  }
+
   return (
     <div>
       {!user && (
-        <LoginForm setUser={setUser} setMessage={setMessage} />
+        <Togglable buttonLabel='log in' >
+          <LoginForm setUser={setUser} setMessage={setMessage} />
+        </Togglable>
       )}
       {user && (
         <div>
+          <h2>Blogs</h2>
           <p>{user.name} logged in</p>
           <button type='button' onClick={handleLogout}>logout</button>
-          <BlogForm setBlogs={setBlogs} setMessage={setMessage} />
-          <BlogList blogs={blogs} />
+          <Togglable buttonLabel='create new blog' >
+            <BlogForm setBlogs={setBlogs} setMessage={setMessage} />
+          </Togglable>
+          <BlogList
+            blogs={blogs.toSorted((a, b) => b.likes - a.likes)}
+            handleLike={handleLike}
+            handleRemove={handleRemove}
+            user={user}
+          />
           {notification()}
         </div>
       )}

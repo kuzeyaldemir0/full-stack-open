@@ -26,6 +26,7 @@ blogRouter.post('/', middleware.userExtractor, async (request, response) => {
   })
   
   const savedBlog = await blog.save()
+  await savedBlog.populate('user', { username: 1, name: 1 })
   user.blogs = user.blogs.concat(blog._id)
   await user.save()
   response.status(201).json(savedBlog)
@@ -50,7 +51,10 @@ blogRouter.delete('/:id', middleware.userExtractor, async (request, response) =>
 })
 
 blogRouter.get('/:id', async (request, response) => {
-  const blog = await Blog.findById(request.params.id)
+  const blog = await Blog
+    .findById(request.params.id)
+    .populate('user', { username: 1, name: 1 })
+
   if (blog) {
     response.status(200).json(blog)
   } else {
@@ -61,7 +65,10 @@ blogRouter.get('/:id', async (request, response) => {
 blogRouter.put('/:id', async (request, response) => {
   const { likes } = request.body
 
-  const blogToUpdate = await Blog.findById(request.params.id)
+  const blogToUpdate = await Blog
+    .findById(request.params.id)
+    .populate('user', { username: 1, name: 1 })
+  
   if (!blogToUpdate) {
     response.status(404).end()
   }
