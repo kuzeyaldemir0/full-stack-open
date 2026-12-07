@@ -36,12 +36,22 @@ const App = () => {
     }
   }
 
-  const handleLike = (updatedBlog) => {
-    setBlogs(blogs.map(blog => (
-      blog.id === updatedBlog.id
-        ? updatedBlog
-        : blog
-    )))
+  const createBlog = async (blog) => {
+    const savedBlog = await blogService.create(blog)
+    setBlogs(currentBlogs => currentBlogs.concat(savedBlog))
+    setMessage('A new blog has been added!')
+    setTimeout(() => setMessage(''), 3000)
+  }
+
+  const handleLike = async (likedBlog) => {
+    try {
+      const updatedBlog = await blogService.update({ ...likedBlog, likes: likedBlog.likes + 1 })
+      setBlogs(currentBlogs => currentBlogs.map(blog =>
+        blog.id === updatedBlog.id ? updatedBlog : blog
+      ))
+    } catch (error) {
+      console.error('Error liking a blog', error)
+    }
   }
 
   const handleRemove = (deletedBlog) => {
@@ -61,7 +71,7 @@ const App = () => {
           <p>{user.name} logged in</p>
           <button type='button' onClick={handleLogout}>logout</button>
           <Togglable buttonLabel='create new blog' >
-            <BlogForm setBlogs={setBlogs} setMessage={setMessage} />
+            <BlogForm createBlog={createBlog} />
           </Togglable>
           <BlogList
             blogs={blogs.toSorted((a, b) => b.likes - a.likes)}

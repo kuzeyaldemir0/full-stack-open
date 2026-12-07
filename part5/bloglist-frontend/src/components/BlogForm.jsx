@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import blogService from '../services/blogs'
 
-const BlogForm = ({ setBlogs, setMessage }) => {
+const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
@@ -10,15 +9,10 @@ const BlogForm = ({ setBlogs, setMessage }) => {
     event.preventDefault()
 
     try {
-      const savedBlog = await blogService.create({ title, author, url })
-      setBlogs(prev => prev.concat(savedBlog))
+      await createBlog({ title, author, url })
       setTitle('')
       setAuthor('')
       setUrl('')
-      setMessage('A new blog has been added!')
-      setTimeout(() => {
-        setMessage('')
-      }, 3000)
     } catch (error) {
       console.error('Error creating blog', error)
     }

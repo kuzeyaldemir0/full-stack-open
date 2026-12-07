@@ -22,16 +22,6 @@ const Blog = ({ blog, handleLike, handleRemove, user }) => {
     setView(false)
   }
 
-  const handleLikeButton = async () => {
-    try {
-      const updatedBlog = { ...blog, likes: blog.likes + 1 }
-      const returnedBlog = await blogService.update(updatedBlog)
-      handleLike(returnedBlog)
-    } catch (error) {
-      console.error('Error liking a blog', error)
-    }
-  }
-
   const handleRemoveButton = async () => {
     try {
       const userConfirmed = window.confirm(`Remove ${blog.title}???`)
@@ -57,7 +47,7 @@ const Blog = ({ blog, handleLike, handleRemove, user }) => {
       <p>url: {blog.url}</p>
       <p>author: {blog.author}</p>
       <p>who added: {blog.user.name} </p>
-      <span>likes: {blog.likes} </span> <button onClick={handleLikeButton}>like</button>
+      <span>likes: {blog.likes} </span> <button onClick={() => handleLike(blog)}>like</button>
       <div>
         {user.username === blog.user.username
           ? <button onClick={handleRemoveButton}>Remove the blog</button>
