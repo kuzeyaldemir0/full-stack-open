@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import loginService from '../services/login'
 import blogService from '../services/blogs'
+import { useNavigate } from 'react-router-dom'
 
 
 const LoginForm = ({ setUser, setMessage }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const navigate = useNavigate()
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -21,6 +23,7 @@ const LoginForm = ({ setUser, setMessage }) => {
       setMessage(`${username} logged in successfully`)
       setUsername('')
       setPassword('')
+      navigate('/')
       setTimeout(() => {
         setMessage('')
       }, 3000)

@@ -4,6 +4,11 @@ import blogService from './services/blogs'
 import BlogForm from './components/BlogForm'
 import LoginForm from './components/loginForm'
 import Togglable from './components/Togglable'
+import Blog from './components/Blog'
+import {
+  BrowserRouter as Router,
+  Routes, Route, Link
+} from 'react-router-dom'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -58,31 +63,41 @@ const App = () => {
     setBlogs(blogs.filter(blog => blog.id !== deletedBlog.id))
   }
 
+  const handleRemoveButton = async () => {
+    try {
+      const userConfirmed = window.confirm(`Remove ${blog.title}???`)
+      if (userConfirmed) {
+        await blogService.remove(blog)
+        handleRemove(blog)
+      }
+    } catch (error) {
+      console.error('Error removing a blog', error)
+    }
+  }
+
+  const padding = {
+    padding: 5
+  }
+
   return (
-    <div>
-      {!user && (
-        <Togglable buttonLabel='log in' >
+    <Router>
+      <div>
+        <Link style={padding} to={'/'}>blogs</Link>
+        {!user && <Link style={padding} to={'/login'}>login</Link>}
+        {user && <button onClick={handleLogout}>logout</button>}
+      </div>
+      <Routes>
+        <Route path='/' element={
+          <BlogList blogs={blogs.toSorted((a, b) => b.likes - a.likes)} />
+        } />
+        <Route path='/login' element={
           <LoginForm setUser={setUser} setMessage={setMessage} />
-        </Togglable>
-      )}
-      {user && (
-        <div>
-          <h2>Blogs</h2>
-          <p>{user.name} logged in</p>
-          <button type='button' onClick={handleLogout}>logout</button>
-          <Togglable buttonLabel='create new blog' >
-            <BlogForm createBlog={createBlog} />
-          </Togglable>
-          <BlogList
-            blogs={blogs.toSorted((a, b) => b.likes - a.likes)}
-            handleLike={handleLike}
-            handleRemove={handleRemove}
-            user={user}
-          />
-          {notification()}
-        </div>
-      )}
-    </div>
+        } />
+        <Route path='/blogs/:id' element={
+          <Blog blogs={blogs} user={user} handleLike={handleLike} />
+        } />
+      </Routes>
+    </Router>
   )
 }
 

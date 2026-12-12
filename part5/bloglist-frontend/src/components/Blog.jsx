@@ -1,59 +1,27 @@
-import { useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
 import blogService from '../services/blogs'
 
-const Blog = ({ blog, handleLike, handleRemove, user }) => {
-  const blogStyle = {
-    paddingTop: 5,
-    paddingBottom: 5,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginTop: 5,
-    marginBottom: 5
+const Blog = ({ blogs, user, handleLike }) => {
+  const id = useParams().id
+  const blog = blogs.find(n => n.id === id)
+
+  if (!blog) {
+    return <p>loading...</p>
   }
 
-  const [detailedView, setView] = useState(false)
-
-  const handleView = () => {
-    setView(true)
-  }
-
-  const handleHide = () => {
-    setView(false)
-  }
-
-  const handleRemoveButton = async () => {
-    try {
-      const userConfirmed = window.confirm(`Remove ${blog.title}???`)
-      if (userConfirmed) {
-        await blogService.remove(blog)
-        handleRemove(blog)
-      }
-    } catch (error) {
-      console.error('Error removing a blog', error)
-    }
-  }
-
-  if (!detailedView) {
-    return (
-      <div style={blogStyle}>
-        <span>{blog.title} by {blog.author} </span> <button onClick={handleView}>view</button>
-      </div>
-    )
-  }
   return (
-    <div style={blogStyle}>
-      <span>title: {blog.title} </span> <button onClick={handleHide}>hide</button>
-      <p>url: {blog.url}</p>
-      <p>author: {blog.author}</p>
-      <p>who added: {blog.user.name} </p>
-      <span>likes: {blog.likes} </span> <button onClick={() => handleLike(blog)}>like</button>
-      <div>
-        {user.username === blog.user.username
-          ? <button onClick={handleRemoveButton}>Remove the blog</button>
-          : <p>You didn't add this blog</p>
-        }
-      </div>
+    <div>
+      <h2>{blog.author}: {blog.title} </h2>
+      <p>
+        <Link to={blog.url}>{blog.url} </Link>
+      </p>
+      <p>
+        {blog.likes} likes 
+        {user && (
+        <button onClick={() => handleLike(blog)}>like</button>
+        )}
+      </p>
+      <p>Added by {blog.user.name} </p>
     </div>
   )
 }
