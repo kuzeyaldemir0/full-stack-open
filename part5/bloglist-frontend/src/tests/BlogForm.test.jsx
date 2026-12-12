@@ -17,6 +17,8 @@ test('submitting the form calls createBlog with the entered title, author, and U
   await user.type(screen.getByLabelText('url:'), blog.url)
   await user.click(screen.getByRole('button', { name: 'create' }))
 
-  expect(createBlog).toHaveBeenCalledTimes(1)
-  expect(createBlog).toHaveBeenCalledWith(blog)
+  expect(createBlog.mock.calls).toHaveLength(1)
+  expect(createBlog.mock.calls[0][0].title).toBe(blog.title)
+  expect(createBlog.mock.calls[0][0].author).toBe(blog.author)
+  expect(createBlog.mock.calls[0][0].url).toBe(blog.url)
 })

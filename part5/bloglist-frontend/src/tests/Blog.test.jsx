@@ -41,6 +41,6 @@ describe('Blog', () => {
     await user.click(likeButton)
     await user.click(likeButton)
 
-    expect(handleLike).toHaveBeenCalledTimes(2)
+    expect(handleLike.mock.calls).toHaveLength(2)
   })
 })
