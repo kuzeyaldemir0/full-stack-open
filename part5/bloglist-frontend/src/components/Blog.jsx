@@ -1,9 +1,18 @@
-import { useParams, Link } from 'react-router-dom'
 import blogService from '../services/blogs'
 
-const Blog = ({ blogs, user, handleLike }) => {
-  const id = useParams().id
-  const blog = blogs.find(n => n.id === id)
+const Blog = ({ blog, user, handleLike, handleRemove }) => {
+
+  const handleRemoveButton = async () => {
+    try {
+      const userConfirmed = window.confirm(`Remove ${blog.title}???`)
+      if (userConfirmed) {
+        await blogService.remove(blog)
+        handleRemove(blog)
+      }
+    } catch (error) {
+      console.error('Error removing a blog', error)
+    }
+  }
 
   if (!blog) {
     return <p>loading...</p>
@@ -13,7 +22,7 @@ const Blog = ({ blogs, user, handleLike }) => {
     <div>
       <h2>{blog.author}: {blog.title} </h2>
       <p>
-        <Link to={blog.url}>{blog.url} </Link>
+        <a href={blog.url} />
       </p>
       <p>
         {blog.likes} likes 
@@ -22,6 +31,9 @@ const Blog = ({ blogs, user, handleLike }) => {
         )}
       </p>
       <p>Added by {blog.user.name} </p>
+      {user && blog.user.username === user.username &&
+        <button onClick={handleRemoveButton}>remove</button>
+      }
     </div>
   )
 }

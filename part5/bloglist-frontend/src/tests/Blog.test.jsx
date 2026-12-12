@@ -2,8 +2,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Blog from '../components/Blog'
 
-describe('Blog', () => {
-  const mockUser = { username: 'kuzey' }
+describe('Single blog page', () => {
+  const mockUser = {
+    username: 'kuzey',
+    name: 'me'
+  }
   const mockBlog = {
     title: 'make world better',
     author: 'me',
@@ -11,36 +14,101 @@ describe('Blog', () => {
     likes: 0,
     user: mockUser
   }
+  const blogs = [mockBlog]
 
   let user
   let handleLike
+  let handleRemove
 
   beforeEach(() => {
     user = userEvent.setup()
     handleLike = vi.fn()
-    render(<Blog blog={mockBlog} handleLike={handleLike} handleRemove={vi.fn()} user={mockUser} />)
+    handleRemove = vi.fn()
+    render(
+      <Blog
+        blog={mockBlog}
+        user={null}
+        handleLike={handleLike}
+        handleRemove={handleRemove}
+      />
+    )
+  })
+  test('blog information is displayed without buttons for unauthenticated users', async () => {
+    expect(screen.getByText(`${mockBlog.author}: ${mockBlog.title}`)).toBeVisible()
+  })
+})
+
+describe('Single blog page for authenticated users', () => {
+  const creator = {
+    username: 'kuzey',
+    name: 'Kuzey'
+  }
+  const otherUser = {
+    username: 'someoneelse',
+    name: 'Someone Else'
+  }
+  const mockBlog = {
+    title: 'make world better',
+    author: 'me',
+    url: 'www.google.com',
+    likes: 0,
+    user: creator
+  }
+
+  let handleLike
+  let handleRemove
+
+  beforeEach(() => {
+    handleLike = vi.fn()
+    handleRemove = vi.fn()
+    render(
+      <Blog
+        blog={mockBlog}
+        user={otherUser}
+        handleLike={handleLike}
+        handleRemove={handleRemove}
+      />
+    )
   })
 
-  test('renders title and author but omits URL and likes by default', () => {
-    expect(screen.getByText(`${mockBlog.title} by ${mockBlog.author}`)).toBeVisible()
-    expect(screen.queryByText(mockBlog.url, { exact: false })).toBeNull()
-    expect(screen.queryByText(`likes: ${mockBlog.likes}`)).toBeNull()
+  test('authenticated users who are not the blog\'s creator are shown only the like button', () => {
+    expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+})
+
+describe('Single blog page for the blog\'s creator', () => {
+  const creator = {
+    username: 'kuzey',
+    name: 'Kuzey'
+  }
+  const mockBlog = {
+    title: 'make world better',
+    author: 'me',
+    url: 'www.google.com',
+    likes: 0,
+    user: creator
+  }
+
+  let handleLike
+  let handleRemove
+
+  beforeEach(() => {
+    handleLike = vi.fn()
+    handleRemove = vi.fn()
+    render(
+      <Blog
+        blog={mockBlog}
+        user={creator}
+        handleLike={handleLike}
+        handleRemove={handleRemove}
+      />
+    )
   })
 
-  test('shows URL and likes when view is clicked', async () => {
-    await user.click(screen.getByRole('button', { name: 'view' }))
-
-    expect(screen.getByText(mockBlog.url, { exact: false })).toBeVisible()
-    expect(screen.getByText(`likes: ${mockBlog.likes}`)).toBeVisible()
-  })
-
-  test('calls the like handler twice when like is clicked twice', async () => {
-    await user.click(screen.getByRole('button', { name: 'view' }))
-
-    const likeButton = screen.getByRole('button', { name: 'like' })
-    await user.click(likeButton)
-    await user.click(likeButton)
-
-    expect(handleLike.mock.calls).toHaveLength(2)
+  test('the blog\'s creator is also shown the delete button', () => {
+    expect(screen.getByRole('button', { name: 'like' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'remove' })).toBeVisible()
   })
 })

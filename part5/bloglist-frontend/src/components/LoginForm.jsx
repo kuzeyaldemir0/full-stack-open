@@ -4,7 +4,7 @@ import blogService from '../services/blogs'
 import { useNavigate } from 'react-router-dom'
 
 
-const LoginForm = ({ setUser, setMessage }) => {
+const LoginForm = ({ setUser }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
@@ -20,13 +20,9 @@ const LoginForm = ({ setUser, setMessage }) => {
       )
       blogService.setToken(signedUser.token)
       setUser(signedUser)
-      setMessage(`${username} logged in successfully`)
       setUsername('')
       setPassword('')
       navigate('/')
-      setTimeout(() => {
-        setMessage('')
-      }, 3000)
     } catch (error) {
       console.log('Error logging in', error)
     }
